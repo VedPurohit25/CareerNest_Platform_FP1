@@ -1,0 +1,14 @@
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# Backend
+backend/target/
+backend/.mvn/
+*.jar
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
