@@ -3,7 +3,7 @@ spring:
     name: backend
     data:
       mongodb:
-        uri: mongodb+srv://careernest_VedantRP:Vishva&0225@cluster0.ahcicf3.mongodb.net/careernest?compressors=zlib
+        uri: mongodb+srv://careernest_VedantRP:Vishva&0225@cluster0.ahcicf3.mongodb.net/
 
     server:
       port: 8080
