@@ -1,13 +1,13 @@
 spring:
   application:
     name: backend
-    data:
-      mongodb:
-        uri: mongodb+srv://careernest_VedantRP:Vishva&0225@cluster0.ahcicf3.mongodb.net/
+  data:
+    mongodb:
+      uri: mongodb+srv://careernest_VedantRP:Vishva%0225@cluster0.ahcicf3.mongodb.net/careernest?compressors=zlib
 
-    server:
-      port: 8080
+server:
+  port: 8080
 
-    jwt:
-      secret: ${JWT_SECRET:DefaultKey}
-      expiration: 86400000
+jwt:
+  secret: MySuperSecretKeyForJWTAuthenticationThatIsAtLeast32BytesLongForHS256Algorithm
+  expiration: 86400000

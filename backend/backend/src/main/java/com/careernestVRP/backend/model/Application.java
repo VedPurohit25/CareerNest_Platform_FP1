@@ -1,10 +1,10 @@
 package com.careernestVRP.backend.model;
 
-import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
@@ -13,15 +13,12 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Application {
-
     @Id
     private String id;
-
-    private String jobId;      // The ID of the job being applied for
-    private String seekerId;   // The ID of the user (jobseeker) applying
-
-    // Status can be "PENDING", "ACCEPTED", or "REJECTED"
-    private String status = "PENDING";
-
-    private LocalDateTime appliedAt = LocalDateTime.now();
+    private String jobId;
+    private String applicantEmail;
+    private String coverLetter;
+    private String resumeUrl;
+    private String status; // "PENDING", "ACCEPTED", "REJECTED"
+    private LocalDateTime appliedAt;
 }
