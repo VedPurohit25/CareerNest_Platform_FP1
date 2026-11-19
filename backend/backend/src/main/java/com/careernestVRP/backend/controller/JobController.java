@@ -1,13 +1,13 @@
 package com.careernestVRP.backend.controller;
 
 import com.careernestVRP.backend.dto.JobRequest;
-import com.careernestVRP.backend.model.Job;
-import com.careernestVRP.backend.repository.JobRepository;
+import com.careernestVRP.backend.dto.JobResponse;
+import com.careernestVRP.backend.service.JobService;
+import com.careernestVRP.backend.dto.JobRecommendationResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -16,66 +16,50 @@ import java.util.List;
 public class JobController {
 
     @Autowired
-    JobRepository jobRepository;
+    private JobService jobService;
 
     // Get all active job listings (Public endpoint)
     @GetMapping
-    public ResponseEntity<List<Job>> getAllJobs() {
-        List<Job> jobs = jobRepository.findAll();
-        return ResponseEntity.ok(jobs);
+    public ResponseEntity<List<JobResponse>> getAllJobs() {
+        return ResponseEntity.ok(jobService.getAllJobs());
     }
 
     // Search jobs by title and/or location (Public endpoint)
     @GetMapping("/search")
-    public ResponseEntity<List<Job>> searchJobs(
+    public ResponseEntity<List<JobResponse>> searchJobs(
             @RequestParam(required = false) String title,
             @RequestParam(required = false) String location) {
+        return ResponseEntity.ok(jobService.searchJobs(title, location));
+    }
 
-        List<Job> jobs;
-        if (title != null && !title.isBlank() && location != null && !location.isBlank()) {
-            jobs = jobRepository.findByTitleContainingIgnoreCaseAndLocationContainingIgnoreCase(title, location);
-        } else if (title != null && !title.isBlank()) {
-            jobs = jobRepository.findByTitleContainingIgnoreCase(title);
-        } else if (location != null && !location.isBlank()) {
-            jobs = jobRepository.findByLocationContainingIgnoreCase(location);
-        } else {
-            jobs = jobRepository.findAll();
-        }
-
-        return ResponseEntity.ok(jobs);
+    // Hybrid content-based job recommendations (Public endpoint)
+    @GetMapping("/recommend")
+    public ResponseEntity<List<JobRecommendationResponse>> recommendJobs(
+            @RequestParam(required = false) List<String> skills,
+            @RequestParam(required = false) String location,
+            @RequestParam(required = false) String jobType) {
+        return ResponseEntity.ok(jobService.recommendJobs(skills, location, jobType));
     }
 
     // Get a single job by ID (Public endpoint)
     @GetMapping("/{id}")
     public ResponseEntity<?> getJobById(@PathVariable String id) {
-        return jobRepository.findById(id)
+        return jobService.getJobById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // Post a new job (Employer endpoint)
     @PostMapping("/post")
-    public ResponseEntity<?> postJob(@RequestBody JobRequest jobRequest) {
-        Job job = new Job();
-        job.setTitle(jobRequest.getTitle());
-        job.setDescription(jobRequest.getDescription());
-        job.setCompany(jobRequest.getCompany());
-        job.setLocation(jobRequest.getLocation());
-        job.setSalary(jobRequest.getSalary());
-        job.setJobType(jobRequest.getJobType());
-        job.setRequirements(jobRequest.getRequirements());
-        job.setCreatedAt(LocalDateTime.now());
-
-        Job savedJob = jobRepository.save(job);
-        return ResponseEntity.ok(savedJob);
+    public ResponseEntity<JobResponse> postJob(@RequestBody JobRequest jobRequest) {
+        return ResponseEntity.ok(jobService.createJob(jobRequest));
     }
 
-    // Delete a job posting
+    // Delete a job posting and its applications atomically
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteJob(@PathVariable String id) {
-        if (jobRepository.existsById(id)) {
-            jobRepository.deleteById(id);
-            return ResponseEntity.ok("Job deleted successfully!");
+        if (jobService.deleteJobWithApplications(id)) {
+            return ResponseEntity.ok("Job and associated applications deleted atomically!");
         }
         return ResponseEntity.notFound().build();
     }

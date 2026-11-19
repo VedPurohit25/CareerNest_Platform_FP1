@@ -3,11 +3,13 @@ spring:
     name: backend
   data:
     mongodb:
-      uri: mongodb+srv://careernest_VedantRP:Vishva%0225@cluster0.ahcicf3.mongodb.net/careernest?compressors=zlib
+    uri: ${MONGODB_URI}
 
 server:
   port: 8080
 
-jwt:
-  secret: MySuperSecretKeyForJWTAuthenticationThatIsAtLeast32BytesLongForHS256Algorithm
-  expiration: 86400000
+careernest:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration-ms: 900000        # 15 minutes
+    refresh-token-expiration-seconds: 604800  # 7 days
