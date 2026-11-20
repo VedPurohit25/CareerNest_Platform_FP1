@@ -13,3 +13,11 @@ careernest:
     secret: ${JWT_SECRET}
     access-token-expiration-ms: 900000        # 15 minutes
     refresh-token-expiration-seconds: 604800  # 7 days
+
+    careernest:
+      sms:
+        enabled: ${TWILIO_SMS_ENABLED:False}
+        account-sid: ${TWILIO_ACCOUNT_SID}
+        auth-token: ${TWILIO_AUTH_TOKEN}
+        from-number: ${TWILIO_PHONE_NUMBER}
+        default-country-code: ${TWILIO_DEFAULT_COUNTRY_CODE:+91}
