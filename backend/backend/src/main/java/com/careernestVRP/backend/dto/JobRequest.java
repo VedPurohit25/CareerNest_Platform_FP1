@@ -10,6 +10,8 @@ public class JobRequest {
     private String company;
     private String location;
     private String salary;
-    private String jobType; // e.g., "FULL_TIME", "PART_TIME", "REMOTE"
+    private String jobType;
     private List<String> requirements;
+    private String applicationMode;
+    private String applyUrl;
 }

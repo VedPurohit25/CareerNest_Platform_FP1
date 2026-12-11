@@ -19,9 +19,11 @@ public class JobRecommendationResponse {
     private String salary;
     private String jobType;
     private List<String> requirements;
+    private String applicationMode;
+    private String applyUrl;
     private LocalDateTime createdAt;
 
     private List<String> matchedSkills;
-    private double matchPercentage; // e.g., 75.0 means 75% of job requirements matched
-    private double score;           // Combined ranking score
+    private double matchPercentage;
+    private double score;
 }

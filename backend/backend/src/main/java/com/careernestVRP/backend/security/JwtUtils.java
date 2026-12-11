@@ -25,9 +25,20 @@ public class JwtUtils {
 
     // Generate short-lived Access Token from user email
     public String generateAccessToken(String email) {
+        return generateAccessToken(email, null);
+    }
+
+    // Generate short-lived Access Token with optional role claim
+    public String generateAccessToken(String email, String role) {
         long now = System.currentTimeMillis();
-        return Jwts.builder()
-                .subject(email)
+        var builder = Jwts.builder()
+                .subject(email);
+
+        if (role != null && !role.isBlank()) {
+            builder.claim("role", role);
+        }
+
+        return builder
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + jwtExpirationMs))
                 .signWith(getSigningKey())

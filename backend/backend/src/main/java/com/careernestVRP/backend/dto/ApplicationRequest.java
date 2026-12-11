@@ -8,4 +8,5 @@ public class ApplicationRequest {
     private String applicantEmail;
     private String coverLetter;
     private String resumeUrl;
+    private String resumeFileName;
 }

@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -51,8 +52,12 @@ public class JobController {
 
     // Post a new job (Employer endpoint)
     @PostMapping("/post")
-    public ResponseEntity<JobResponse> postJob(@RequestBody JobRequest jobRequest) {
-        return ResponseEntity.ok(jobService.createJob(jobRequest));
+    public ResponseEntity<?> postJob(@RequestBody JobRequest jobRequest) {
+        try {
+            return ResponseEntity.ok(jobService.createJob(jobRequest));
+        } catch (IllegalArgumentException ex) {
+            return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+        }
     }
 
     // Delete a job posting and its applications atomically

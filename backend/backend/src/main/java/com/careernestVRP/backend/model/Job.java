@@ -23,6 +23,8 @@ public class Job {
     private String salary;
     private String jobType;
     private List<String> requirements;
+    private String applicationMode;
+    private String applyUrl;
     private String employerId;
     private LocalDateTime createdAt;
 }

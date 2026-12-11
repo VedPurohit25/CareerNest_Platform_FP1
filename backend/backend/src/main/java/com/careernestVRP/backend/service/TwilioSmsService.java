@@ -9,10 +9,9 @@ import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.context.event.EventListener;
-
 
 @Service
 public class TwilioSmsService {
@@ -81,6 +80,40 @@ public class TwilioSmsService {
             log.error("Twilio API error sending SMS to {}: {}", normalizedTo, ex.getMessage());
         } catch (Exception ex) {
             log.error("Unexpected error sending SMS to {}: {}", normalizedTo, ex.getMessage());
+        }
+    }
+
+    public boolean sendOtpSms(String rawPhone, String otp) {
+        if (!smsEnabled || !twilioInitialized || !hasText(fromNumber)) {
+            log.warn("OTP SMS skipped: Twilio SMS not enabled or not configured.");
+            return false;
+        }
+
+        String normalizedTo = normalizePhoneNumber(rawPhone);
+        if (normalizedTo == null) {
+            log.warn("OTP SMS skipped: invalid phone number.");
+            return false;
+        }
+
+        String body = String.format(
+                "CareerNest verification code: %s. Valid for 5 minutes.",
+                otp
+        );
+
+        try {
+            Message message = Message.creator(
+                    new PhoneNumber(normalizedTo),
+                    new PhoneNumber(fromNumber.trim()),
+                    body
+            ).create();
+            log.info("OTP SMS sent to {} (SID: {})", normalizedTo, message.getSid());
+            return true;
+        } catch (ApiException ex) {
+            log.error("Twilio API error sending OTP SMS to {}: {}", normalizedTo, ex.getMessage());
+            return false;
+        } catch (Exception ex) {
+            log.error("Unexpected error sending OTP SMS to {}: {}", normalizedTo, ex.getMessage());
+            return false;
         }
     }
 

@@ -19,6 +19,29 @@ public class Application {
     private String applicantEmail;
     private String coverLetter;
     private String resumeUrl;
+    private String resumeFileName;
     private String status; // "PENDING", "ACCEPTED", "REJECTED"
     private LocalDateTime appliedAt;
+
+    // Application & resume view tracking
+    private boolean viewedByCompany;
+    private LocalDateTime viewedAt;
+    private boolean resumeViewed;
+    private LocalDateTime resumeViewedAt;
+
+    // Rejection notice & feedback loop
+    private String rejectionMessage;
+    private LocalDateTime rejectedAt;
+    private boolean feedbackRequested;
+    private String feedbackRequestNote;
+    private LocalDateTime feedbackRequestedAt;
+    private String feedbackReply;
+    private LocalDateTime feedbackRepliedAt;
+
+    // Issue reporting (e.g., asking for money/fees or other concerns)
+    private boolean issueReported;
+    private String issueCategory;
+    private boolean askingForMoney;
+    private String issueDescription;
+    private LocalDateTime issueReportedAt;
 }

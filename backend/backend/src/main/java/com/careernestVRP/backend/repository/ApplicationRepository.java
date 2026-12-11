@@ -7,5 +7,7 @@ import java.util.List;
 public interface ApplicationRepository extends MongoRepository<Application, String> {
     List<Application> findByJobId(String jobId);
     List<Application> findByApplicantEmail(String applicantEmail);
+    List<Application> findByIssueReportedTrue();
+    List<Application> findByAskingForMoneyTrue();
     void deleteByJobId(String jobId);
 }

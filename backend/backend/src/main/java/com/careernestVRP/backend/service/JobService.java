@@ -20,6 +20,9 @@ import java.util.stream.Collectors;
 @Service
 public class JobService {
 
+    public static final String MODE_DIRECT = "DIRECT";
+    public static final String MODE_EXTERNAL_LINK = "EXTERNAL_LINK";
+
     @Autowired
     private JobRepository jobRepository;
 
@@ -58,6 +61,32 @@ public class JobService {
     }
 
     public JobResponse createJob(JobRequest jobRequest) {
+        String trimmedApplyUrl = jobRequest.getApplyUrl() != null ? jobRequest.getApplyUrl().trim() : null;
+        String requestedMode = jobRequest.getApplicationMode() != null
+                ? jobRequest.getApplicationMode().trim().toUpperCase()
+                : "";
+
+        boolean isExternal = MODE_EXTERNAL_LINK.equals(requestedMode)
+                || (requestedMode.isEmpty() && trimmedApplyUrl != null && !trimmedApplyUrl.isEmpty());
+
+        String normalizedMode;
+        String normalizedApplyUrl;
+
+        if (isExternal) {
+            if (trimmedApplyUrl == null || trimmedApplyUrl.isEmpty()) {
+                throw new IllegalArgumentException("External apply URL is required when application mode is EXTERNAL_LINK.");
+            }
+            String lowerUrl = trimmedApplyUrl.toLowerCase();
+            if (!lowerUrl.startsWith("http://") && !lowerUrl.startsWith("https://")) {
+                throw new IllegalArgumentException("External apply URL must start with http:// or https://");
+            }
+            normalizedMode = MODE_EXTERNAL_LINK;
+            normalizedApplyUrl = trimmedApplyUrl;
+        } else {
+            normalizedMode = MODE_DIRECT;
+            normalizedApplyUrl = null;
+        }
+
         Job job = new Job();
         job.setTitle(jobRequest.getTitle());
         job.setDescription(jobRequest.getDescription());
@@ -66,6 +95,8 @@ public class JobService {
         job.setSalary(jobRequest.getSalary());
         job.setJobType(jobRequest.getJobType());
         job.setRequirements(jobRequest.getRequirements());
+        job.setApplicationMode(normalizedMode);
+        job.setApplyUrl(normalizedApplyUrl);
         job.setCreatedAt(LocalDateTime.now());
 
         Job savedJob = jobRepository.save(job);
@@ -156,6 +187,8 @@ public class JobService {
                 job.getSalary(),
                 job.getJobType(),
                 job.getRequirements(),
+                resolveApplicationMode(job),
+                job.getApplyUrl(),
                 job.getCreatedAt(),
                 matched,
                 matchPercentage,
@@ -173,7 +206,18 @@ public class JobService {
                 job.getSalary(),
                 job.getJobType(),
                 job.getRequirements(),
+                resolveApplicationMode(job),
+                job.getApplyUrl(),
                 job.getCreatedAt()
         );
+    }
+
+    private String resolveApplicationMode(Job job) {
+        if (MODE_EXTERNAL_LINK.equalsIgnoreCase(job.getApplicationMode())
+                && job.getApplyUrl() != null
+                && !job.getApplyUrl().isBlank()) {
+            return MODE_EXTERNAL_LINK;
+        }
+        return MODE_DIRECT;
     }
 }
