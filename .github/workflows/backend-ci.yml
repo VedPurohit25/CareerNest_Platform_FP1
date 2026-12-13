@@ -40,3 +40,5 @@ jobs:
         run: ./mvnw test
         env:
           SPRING_PROFILES_ACTIVE: test
+          MONGODB_URI: mongodb://localhost:27017/careernest_test
+          JWT_SECRET: test-jwt-secret-key-for-ci-only-minimum-32-chars-long
