@@ -18,7 +18,6 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/queries")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class SupportQueryController {
 
     @Autowired

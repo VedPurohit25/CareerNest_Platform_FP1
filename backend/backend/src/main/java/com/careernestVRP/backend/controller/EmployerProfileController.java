@@ -14,7 +14,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/employer/profile")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class EmployerProfileController {
 
     @Autowired

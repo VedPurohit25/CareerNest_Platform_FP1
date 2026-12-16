@@ -19,7 +19,6 @@ import java.util.Set;
 
 @RestController
 @RequestMapping("/api/profile")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class ProfileController {
 
     private static final Set<String> ALLOWED_EXPERIENCE_TYPES = Set.of("FULL_TIME", "INTERNSHIP");
